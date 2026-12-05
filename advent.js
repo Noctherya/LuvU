@@ -1,7 +1,8 @@
 /* =========================================================
    ADVENT CALENDAR — add-on
    Nutzt vorhandene Globals: supabaseClient, currentRole,
-   uploadImage(), compressImage(), openImageViewer()
+   uploadImage(), compressImage(), readFileAsDataURL(),
+   loadImageElement(), openImageViewer()
    ========================================================= */
 (function () {
   'use strict';
@@ -262,6 +263,7 @@
       el.style.setProperty('--rot', slot.rot + 'deg');
 
       if (door.icon_url) {
+        el.classList.add('advent-door-icon');
         const img = document.createElement('img');
         img.src = door.icon_url;
         img.alt = 'Door ' + day;
@@ -633,6 +635,41 @@
     if (next) next.focus();
   }
 
+  /* Icon-Upload: Transparenz bleibt erhalten (PNG/WebP bleiben freigestellt) */
+  async function compressIcon(file, maxSize) {
+    try {
+      const hasAlpha = file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif';
+
+      if (!hasAlpha) {
+        return await compressImage(file, maxSize, 0.85);
+      }
+
+      const dataUrl = await readFileAsDataURL(file);
+      const img = await loadImageElement(dataUrl);
+
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const blob = await new Promise(function (resolve) {
+        canvas.toBlob(resolve, 'image/webp', 0.85);
+      });
+      if (!blob) return file;
+
+      const name = (file.name || 'icon').replace(/\.[^.]+$/, '') + '.webp';
+      return new File([blob], name, { type: 'image/webp' });
+    } catch (e) {
+      return file;
+    }
+  }
+
   /* ---------------- Reward overlay ---------------- */
   function linkLabel(url) {
     const u = String(url || '').toLowerCase();
@@ -921,7 +958,7 @@
     let iconUrl = existing.icon_url || null;
     const iconFile = $('advEdIcon').files[0];
     if (iconFile) {
-      const compressed = await compressImage(iconFile, 420, 0.82);
+      const compressed = await compressIcon(iconFile, 420);
       iconUrl = await uploadImage(compressed);
       if (!iconUrl) { status.textContent = 'Icon upload failed'; return; }
     }
