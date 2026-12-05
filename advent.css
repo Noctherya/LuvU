@@ -6,9 +6,9 @@
 .advent-house-wrap {
   position: relative;
   width: 100%;
-  max-width: 400px;
+  max-width: 460px;
   margin: 6px auto 0;
-  aspect-ratio: 400 / 440;
+  aspect-ratio: 400 / 760;
 }
 
 .advent-house-svg {
@@ -40,14 +40,14 @@
 
 @keyframes adventSnowFall {
   0%   { transform: translateY(-10px) rotate(0deg); }
-  100% { transform: translateY(470px) rotate(320deg); }
+  100% { transform: translateY(900px) rotate(320deg); }
 }
 
 .advent-doors { position: absolute; inset: 0; z-index: 2; }
 
 .advent-door {
   position: absolute;
-  width: 9.4%;
+  width: 16%;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
   border-radius: 9px;
