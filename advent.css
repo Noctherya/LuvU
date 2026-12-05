@@ -75,6 +75,20 @@
 
 .advent-door:active { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1.02); }
 
+/* Türchen mit eigenem Icon: Form & Transparenz bleiben erhalten */
+.advent-door.advent-door-icon {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.advent-door.advent-door-icon img {
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(60, 30, 20, 0.35));
+  pointer-events: none;
+}
+
 .advent-edit-btn {
   position: absolute;
   top: 1.5%;
@@ -154,6 +168,30 @@
 .advent-reward-img { width: 100%; border-radius: 10px; cursor: zoom-in; margin-top: 8px; }
 .advent-reward-audio { width: 100%; margin-top: 10px; }
 
+/* Link-Belohnung */
+.advent-link-btn {
+  display: block;
+  text-align: center;
+  margin: 18px auto 6px;
+  padding: 14px 18px;
+  border-radius: 30px;
+  background: #2f5d50;
+  color: #fff;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(47, 93, 80, 0.3);
+}
+.advent-link-btn:active { transform: scale(0.98); }
+.advent-link-hint {
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.8rem;
+  color: #b9a8ae;
+  margin-top: 6px;
+  word-break: break-all;
+}
+
 /* Editor */
 .advent-editor label {
   display: block;
@@ -195,28 +233,4 @@
   display: none;
   max-width: 86vw;
   text-align: center;
-}
-
-/* Link-Belohnung */
-.advent-link-btn {
-  display: block;
-  text-align: center;
-  margin: 18px auto 6px;
-  padding: 14px 18px;
-  border-radius: 30px;
-  background: #2f5d50;
-  color: #fff;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.05rem;
-  text-decoration: none;
-  box-shadow: 0 6px 16px rgba(47, 93, 80, 0.3);
-}
-.advent-link-btn:active { transform: scale(0.98); }
-.advent-link-hint {
-  text-align: center;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 0.8rem;
-  color: #b9a8ae;
-  margin-top: 6px;
-  word-break: break-all;
 }
