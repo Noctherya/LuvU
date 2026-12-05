@@ -690,7 +690,7 @@
     card.innerHTML =
       '<button class="close-btn" type="button">✕</button>' +
       '<div class="advent-countdown"></div>' +
-      '<h2 style="text-align:center;">a little surprise 🎁</h2>';
+      '<h2 style="text-align:center;">🎁</h2>';
 
     overlay.appendChild(card);
     document.body.appendChild(overlay);
