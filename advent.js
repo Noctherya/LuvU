@@ -288,12 +288,19 @@
 
   /* ---------------- Door click ---------------- */
   async function onDoorClick(day) {
-    if (!isDoorOpen(day)) {
+    const isCreator = currentRole === 'Aly';
+
+    if (!isDoorOpen(day) && !isCreator) {
       toast('🎄 This door opens on December ' + day);
       return;
     }
 
-    const door = findDoor(day) || { day: day };
+    const door = findDoor(day);
+    if (!door) {
+      toast('nothing set up for this day yet 🐧');
+      return;
+    }
+
     await loadProgress();
 
     if (STATE.progress[day]) {
@@ -308,7 +315,7 @@
       return;
     }
 
-    openPuzzle(door, words);
+    openPuzzle(door, words, false);
   }
 
   /* ---------------- Words / crossword ---------------- */
@@ -474,7 +481,7 @@
   }
 
   /* ---------------- Puzzle overlay ---------------- */
-  function openPuzzle(door, words) {
+  function openPuzzle(door, words, previewMode) {
     const difficulty = door.difficulty === 'hard' ? 'hard' : 'easy';
     const puzzle = generateCrossword(words, difficulty);
 
@@ -602,6 +609,12 @@
       checkBtn.disabled = true;
       checkBtn.textContent = 'Unlocking…';
 
+      if (previewMode) {
+        overlay.remove();
+        openReward(door);
+        return;
+      }
+
       markSolved(door.day).then(function () {
         overlay.remove();
         openReward(door);
@@ -621,6 +634,16 @@
   }
 
   /* ---------------- Reward overlay ---------------- */
+  function linkLabel(url) {
+    const u = String(url || '').toLowerCase();
+    if (u.indexOf('spotify.com') !== -1) return '🎧 Open in Spotify';
+    if (u.indexOf('youtube.com') !== -1 || u.indexOf('youtu.be') !== -1) return '▶️ Open on YouTube';
+    if (u.indexOf('music.apple.com') !== -1) return '🎵 Open in Apple Music';
+    if (u.indexOf('soundcloud.com') !== -1) return '🔊 Open on SoundCloud';
+    if (u.indexOf('tiktok.com') !== -1) return '🎬 Open on TikTok';
+    return '🔗 Open link';
+  }
+
   function openReward(door) {
     const overlay = document.createElement('div');
     overlay.className = 'letter-view open';
@@ -638,18 +661,43 @@
 
     card.querySelector('.advent-countdown').textContent = countdownText();
 
-    if (door.reward_type === 'image' && door.reward_url) {
+    const type = door.reward_type;
+
+    if (type === 'image' && door.reward_url) {
       const img = document.createElement('img');
       img.className = 'advent-reward-img';
       img.src = door.reward_url;
       img.addEventListener('click', function () { openImageViewer(door.reward_url); });
       card.appendChild(img);
-    } else if (door.reward_type === 'audio' && door.reward_url) {
+    } else if (type === 'audio' && door.reward_url) {
       const audio = document.createElement('audio');
       audio.className = 'advent-reward-audio';
       audio.controls = true;
       audio.src = door.reward_url;
       card.appendChild(audio);
+    } else if (type === 'link' && door.reward_url) {
+      const link = document.createElement('a');
+      link.className = 'advent-link-btn';
+      link.href = door.reward_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = linkLabel(door.reward_url);
+      card.appendChild(link);
+
+      const hint = document.createElement('p');
+      hint.className = 'advent-link-hint';
+      hint.textContent = door.reward_url;
+      card.appendChild(hint);
+
+      if (door.reward_text) {
+        const note = document.createElement('div');
+        note.className = 'letter-body';
+        note.style.textAlign = 'center';
+        note.style.fontSize = '1.3rem';
+        note.style.marginTop = '14px';
+        note.textContent = door.reward_text;
+        card.appendChild(note);
+      }
     } else if (door.reward_text) {
       const txt = document.createElement('div');
       txt.className = 'letter-body';
@@ -722,6 +770,7 @@
       '<option value="text">text</option>' +
       '<option value="image">image</option>' +
       '<option value="audio">audio</option>' +
+      '<option value="link">link (Spotify / YouTube …)</option>' +
       '</select>' +
       '<div id="advEdRewardTextWrap">' +
       '<label>Reward text</label>' +
@@ -737,8 +786,14 @@
       '<input type="file" id="advEdRewardAudio" accept="audio/*">' +
       '<audio id="advEdRewardAudioPlayer" controls style="width:100%;margin-top:8px;display:none;"></audio>' +
       '</div>' +
+      '<div id="advEdRewardLinkWrap" style="display:none;">' +
+      '<label>Reward link (Spotify / YouTube / …)</label>' +
+      '<input type="text" id="advEdRewardLink" placeholder="https://open.spotify.com/…">' +
+      '</div>' +
       '<button type="button" class="nav-btn active" id="advEdSave" style="width:100%;margin-top:18px;">Save</button>' +
       '<button type="button" class="nav-btn" id="advEdSavePreview" style="width:100%;margin-top:8px;">Save &amp; preview</button>' +
+      '<button type="button" class="nav-btn" id="advEdPreviewDoor" style="width:100%;margin-top:8px;">👁 preview door</button>' +
+      '<button type="button" class="nav-btn" id="advEdPreviewReward" style="width:100%;margin-top:8px;">👁 preview reward</button>' +
       '<p id="advEdStatus" style="text-align:center;color:#5a8f6b;font-family:\'Cormorant Garamond\',serif;margin-top:10px;min-height:18px;"></p>' +
       '</div>';
 
@@ -757,6 +812,17 @@
     $('advEdRewardType').addEventListener('change', updateRewardFields);
     $('advEdSave').addEventListener('click', function () { saveDoor(false); });
     $('advEdSavePreview').addEventListener('click', function () { saveDoor(true); });
+
+    $('advEdPreviewDoor').addEventListener('click', function () {
+      const draft = buildDraftDoor();
+      const words = getDoorWords(draft);
+      if (words.length) openPuzzle(draft, words, true);
+      else openReward(draft);
+    });
+    $('advEdPreviewReward').addEventListener('click', function () {
+      openReward(buildDraftDoor());
+    });
+
     overlay.querySelector('.close-btn').addEventListener('click', function () { overlay.classList.remove('open'); });
     overlay.addEventListener('click', function (ev) { if (ev.target === overlay) overlay.classList.remove('open'); });
 
@@ -768,6 +834,7 @@
     $('advEdRewardTextWrap').style.display = type === 'text' ? 'block' : 'none';
     $('advEdRewardImageWrap').style.display = type === 'image' ? 'block' : 'none';
     $('advEdRewardAudioWrap').style.display = type === 'audio' ? 'block' : 'none';
+    $('advEdRewardLinkWrap').style.display = type === 'link' ? 'block' : 'none';
   }
 
   function populateEditor(day) {
@@ -796,6 +863,7 @@
     const type = door.reward_type || 'text';
     $('advEdRewardType').value = type;
     $('advEdRewardText').value = door.reward_text || '';
+    $('advEdRewardLink').value = (type === 'link' && door.reward_url) ? door.reward_url : '';
 
     const imgPrev = $('advEdRewardImagePreview');
     imgPrev.innerHTML = '';
@@ -816,6 +884,31 @@
 
     updateRewardFields();
     $('advEdStatus').textContent = '';
+  }
+
+  function buildDraftDoor() {
+    const day = Number($('advEdDay').value);
+    const existing = findDoor(day) || {};
+    const type = $('advEdRewardType').value;
+
+    let url = existing.reward_type === type ? (existing.reward_url || null) : null;
+
+    if (type === 'link') {
+      let link = ($('advEdRewardLink').value || '').trim();
+      if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+      url = link || null;
+    }
+
+    return {
+      day: day,
+      hint_text: $('advEdHint').value.trim(),
+      words: ($('advEdWords').value || '').split(/[\n,;]+/).map(function (w) { return w.trim(); }).filter(Boolean),
+      difficulty: $('advEdDifficulty').value,
+      show_word_list: $('advEdShowWords').checked,
+      reward_type: type,
+      reward_text: $('advEdRewardText').value.trim(),
+      reward_url: url
+    };
   }
 
   async function saveDoor(openPreview) {
@@ -850,11 +943,16 @@
         rewardUrl = await uploadImage(f);
         if (!rewardUrl) { status.textContent = 'Audio upload failed'; return; }
       }
+    } else if (rewardType === 'link') {
+      let link = ($('advEdRewardLink').value || '').trim();
+      if (!link) { status.textContent = 'Please add a link'; return; }
+      if (!/^https?:\/\//i.test(link)) link = 'https://' + link;
+      rewardUrl = link;
     } else {
       rewardUrl = null;
     }
 
-    const words = $('advEdWords').value
+    const words = ($('advEdWords').value || '')
       .split(/[\n,;]+/)
       .map(function (w) { return w.trim(); })
       .filter(Boolean);
@@ -931,7 +1029,6 @@
     injectUI();
     hookGlobals();
 
-    // Falls schon eingeloggt und App sichtbar
     const app = $('app-screen');
     if (app && app.style.display !== 'none' && !$('page-advent').classList.contains('active')) {
       window.switchTab('advent');
