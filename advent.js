@@ -90,7 +90,7 @@
 
   /* ---------------- UI injection ---------------- */
   const HOUSE_SVG = [
-    '<svg class="advent-house-svg" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid meet" aria-hidden="true">',
+    '<svg class="advent-house-svg" viewBox="0 0 400 1100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">',
     '  <defs>',
     '    <linearGradient id="advWall" x1="0" y1="0" x2="0" y2="1">',
     '      <stop offset="0%" stop-color="#f9ebd8"/>',
@@ -101,24 +101,24 @@
     '      <stop offset="100%" stop-color="#23463b"/>',
     '    </linearGradient>',
     '  </defs>',
-    '  <ellipse cx="200" cy="736" rx="190" ry="20" fill="#eef5fa"/>',
-    '  <ellipse cx="200" cy="741" rx="168" ry="15" fill="#ffffff"/>',
-    '  <rect x="292" y="118" width="32" height="88" rx="3" fill="#9c5a4a"/>',
-    '  <rect x="286" y="110" width="44" height="14" rx="5" fill="#f7fbfd"/>',
-    '  <rect x="30" y="250" width="340" height="470" rx="8" fill="url(#advWall)" stroke="#d8bfa5" stroke-width="2"/>',
-    '  <line x1="30" y1="250" x2="370" y2="250" stroke="#e2cbb2" stroke-width="2"/>',
-    '  <polygon points="200,70 384,250 16,250" fill="url(#advRoof)"/>',
-    '  <polygon points="200,70 384,250 16,250" fill="none" stroke="#1d3a31" stroke-width="3" stroke-linejoin="round"/>',
-    '  <path d="M16 250 Q108 268 200 262 Q292 268 384 250 L384 263 Q292 282 200 276 Q108 282 16 263 Z" fill="#f7fbfd"/>',
-    '  <circle cx="120" cy="262" r="6" fill="#f7fbfd"/>',
-    '  <circle cx="270" cy="266" r="5" fill="#f7fbfd"/>',
-    '  <path d="M200 44 L206 60 L223 62 L210 72 L214 89 L200 80 L186 89 L190 72 L177 62 L194 60 Z" fill="#f2c14e" stroke="#d9a93a" stroke-width="1.5"/>',
-    '  <path d="M40 240 Q120 258 200 252 Q280 258 360 240" fill="none" stroke="#4a7a66" stroke-width="2.5"/>',
-    '  <circle cx="80" cy="246" r="2.6" fill="#f2c14e"/>',
-    '  <circle cx="140" cy="252" r="2.6" fill="#d94f4f"/>',
-    '  <circle cx="200" cy="254" r="2.6" fill="#f2c14e"/>',
-    '  <circle cx="260" cy="252" r="2.6" fill="#d94f4f"/>',
-    '  <circle cx="320" cy="246" r="2.6" fill="#f2c14e"/>',
+    '  <ellipse cx="200" cy="1076" rx="190" ry="20" fill="#eef5fa"/>',
+    '  <ellipse cx="200" cy="1081" rx="168" ry="15" fill="#ffffff"/>',
+    '  <rect x="292" y="100" width="32" height="110" rx="3" fill="#9c5a4a"/>',
+    '  <rect x="286" y="92" width="44" height="14" rx="5" fill="#f7fbfd"/>',
+    '  <rect x="30" y="210" width="340" height="870" rx="8" fill="url(#advWall)" stroke="#d8bfa5" stroke-width="2"/>',
+    '  <line x1="30" y1="210" x2="370" y2="210" stroke="#e2cbb2" stroke-width="2"/>',
+    '  <polygon points="200,60 384,210 16,210" fill="url(#advRoof)"/>',
+    '  <polygon points="200,60 384,210 16,210" fill="none" stroke="#1d3a31" stroke-width="3" stroke-linejoin="round"/>',
+    '  <path d="M16 210 Q108 228 200 222 Q292 228 384 210 L384 223 Q292 242 200 236 Q108 242 16 223 Z" fill="#f7fbfd"/>',
+    '  <circle cx="120" cy="222" r="6" fill="#f7fbfd"/>',
+    '  <circle cx="270" cy="226" r="5" fill="#f7fbfd"/>',
+    '  <path d="M200 30 L206 46 L223 48 L210 58 L214 75 L200 66 L186 75 L190 58 L177 48 L194 46 Z" fill="#f2c14e" stroke="#d9a93a" stroke-width="1.5"/>',
+    '  <path d="M40 196 Q120 214 200 208 Q280 214 360 196" fill="none" stroke="#4a7a66" stroke-width="2.5"/>',
+    '  <circle cx="80" cy="200" r="2.6" fill="#f2c14e"/>',
+    '  <circle cx="140" cy="206" r="2.6" fill="#d94f4f"/>',
+    '  <circle cx="200" cy="208" r="2.6" fill="#f2c14e"/>',
+    '  <circle cx="260" cy="206" r="2.6" fill="#d94f4f"/>',
+    '  <circle cx="320" cy="200" r="2.6" fill="#f2c14e"/>',
     '</svg>'
   ].join('\n');
 
@@ -162,8 +162,8 @@
   function buildSlots(year) {
     if (slotCache.year === year) return slotCache.slots;
 
-    const xCols = [22, 42, 62, 82];
-    const yRows = [41, 50.4, 59.8, 69.2, 78.6, 88];
+    const xCols = [22, 50, 78];
+    const yRows = [25, 34.6, 44.2, 53.8, 63.4, 73, 82.6, 92.2];
     const base = [];
     for (let r = 0; r < yRows.length; r++) {
       for (let c = 0; c < xCols.length; c++) base.push({ x: xCols[c], y: yRows[r] });
@@ -172,8 +172,8 @@
     const rng = mulberry32(year * 7919 + 13);
     const shuffled = shuffleWith(base, rng);
     const slots = shuffled.map(function (s) {
-      const jx = (rng() - 0.5) * 2.4;
-      const jy = (rng() - 0.5) * 1.6;
+      const jx = (rng() - 0.5) * 2;
+      const jy = (rng() - 0.5) * 0.8;
       const rot = (rng() - 0.5) * 8;
       return {
         x: Math.round((s.x + jx) * 100) / 100,
